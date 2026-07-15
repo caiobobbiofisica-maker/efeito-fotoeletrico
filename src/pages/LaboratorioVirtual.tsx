@@ -40,7 +40,15 @@ export default function LaboratorioVirtual() {
   const maxKineticEnergy = Math.max(0, photonEnergy - workFunction);
   const stoppingPotential = maxKineticEnergy;
   const hasEffect = photonEnergy > workFunction;
-  const current = hasEffect && voltage < stoppingPotential ? intensity * 0.01 * (1 - voltage / stoppingPotential) : 0;
+
+  // Voltagem positiva acelera os elétrons até a corrente de saturação (fixada
+  // pela intensidade); voltagem negativa os freia, zerando a corrente em −V₀.
+  const saturationCurrent = intensity * 0.01;
+  const current = !hasEffect
+    ? 0
+    : voltage >= 0
+      ? saturationCurrent
+      : saturationCurrent * Math.max(0, 1 + voltage / stoppingPotential);
 
   const steps = [
     {
@@ -231,8 +239,8 @@ export default function LaboratorioVirtual() {
                                 }}
                                 initial={{ x: 0, opacity: 1, scale: 0 }}
                                 animate={{
-                                  x: voltage < stoppingPotential ? 150 : 50,
-                                  opacity: voltage < stoppingPotential ? [1, 1, 0] : [1, 0],
+                                  x: current > 0 ? 150 : 50,
+                                  opacity: current > 0 ? [1, 1, 0] : [1, 0],
                                   scale: 1,
                                 }}
                                 exit={{ opacity: 0 }}
@@ -394,10 +402,14 @@ export default function LaboratorioVirtual() {
                             setVoltage(v[0]);
                             setCurrentStep(Math.max(currentStep, 3));
                           }}
-                          min={-2}
-                          max={8}
+                          min={-5}
+                          max={5}
                           step={0.1}
                         />
+                        <div className="flex justify-between text-xs text-muted-foreground mt-1">
+                          <span>Retardador</span>
+                          <span>Acelerador</span>
+                        </div>
                       </div>
 
                       <Button
@@ -466,7 +478,7 @@ export default function LaboratorioVirtual() {
                       <div className="bg-primary/10 rounded-lg p-4">
                         <h4 className="font-semibold mb-2">Análise Sugerida:</h4>
                         <ul className="text-sm text-muted-foreground space-y-1">
-                          <li>• Varie o comprimento de onda e encontre V₀ para cada um</li>
+                          <li>• Para cada comprimento de onda, torne a voltagem mais negativa até a corrente zerar: ali V = −V₀</li>
                           <li>• Construa o gráfico V₀ × ν (frequência)</li>
                           <li>• A inclinação da reta é h/e = 4.14 × 10⁻¹⁵ V·s</li>
                           <li>• O intercepto no eixo ν é a frequência de corte ν₀ = W₀/h</li>

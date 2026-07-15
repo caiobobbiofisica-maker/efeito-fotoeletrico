@@ -37,17 +37,29 @@ export default function Simulacoes() {
   const maxKineticEnergy = Math.max(0, photonEnergy - workFunction); // eV
   const stoppingPotential = maxKineticEnergy; // V
   const hasPhotoelectricEffect = photonEnergy > workFunction;
-  const current = hasPhotoelectricEffect && voltage < stoppingPotential ? intensity * 0.01 : 0; // Corrente proporcional à intensidade
 
-  // Dados para gráfico V₀ × ν
+  // Voltagem positiva acelera os elétrons até a corrente de saturação (fixada
+  // pela intensidade); voltagem negativa os freia, zerando a corrente em −V₀.
+  const saturationCurrent = intensity * 0.01;
+  const current = !hasPhotoelectricEffect
+    ? 0
+    : voltage >= 0
+      ? saturationCurrent
+      : saturationCurrent * Math.max(0, 1 + voltage / stoppingPotential);
+
+  // Dados para gráfico V₀ × ν. A varredura é uniforme em frequência (e não em
+  // comprimento de onda) para que os pontos fiquem igualmente espaçados no eixo.
   const graphData = useMemo(() => {
     const data = [];
-    for (let wl = 200; wl <= 700; wl += 50) {
-      const freq = c / (wl * 1e-9);
+    const minFreq = c / (700 * 1e-9);
+    const maxFreq = c / (200 * 1e-9);
+    const steps = 20;
+    for (let i = 0; i <= steps; i++) {
+      const freq = minFreq + ((maxFreq - minFreq) * i) / steps;
       const energy = (h * freq) / e;
       const v0 = Math.max(0, energy - workFunction);
       data.push({
-        wavelength: wl,
+        wavelength: Math.round((c / freq) * 1e9),
         frequency: freq / 1e14, // em 10^14 Hz
         stoppingPotential: v0,
       });
@@ -160,10 +172,14 @@ export default function Simulacoes() {
                     <Slider
                       value={[voltage]}
                       onValueChange={(v) => setVoltage(v[0])}
-                      min={-2}
-                      max={8}
+                      min={-5}
+                      max={5}
                       step={0.1}
                     />
+                    <div className="flex justify-between text-xs text-muted-foreground mt-1">
+                      <span>Retardador</span>
+                      <span>Acelerador</span>
+                    </div>
                   </div>
 
                   {/* Results */}
@@ -311,6 +327,9 @@ export default function Simulacoes() {
                       <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
                       <XAxis
                         dataKey="frequency"
+                        type="number"
+                        domain={["dataMin", "dataMax"]}
+                        tickFormatter={(v) => v.toFixed(1)}
                         label={{ value: "Frequência (×10¹⁴ Hz)", position: "insideBottom", offset: -5 }}
                         stroke="hsl(var(--foreground))"
                       />
@@ -326,11 +345,11 @@ export default function Simulacoes() {
                         }}
                       />
                       <Line
-                        type="monotone"
+                        type="linear"
                         dataKey="stoppingPotential"
                         stroke="hsl(var(--primary))"
                         strokeWidth={2}
-                        dot={{ fill: "hsl(var(--primary))", r: 4 }}
+                        dot={{ fill: "hsl(var(--primary))", r: 3 }}
                       />
                     </LineChart>
                   </ResponsiveContainer>
