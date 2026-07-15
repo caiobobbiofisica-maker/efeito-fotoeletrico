@@ -146,7 +146,7 @@ export default function Simulacoes() {
                     <div className="flex justify-between text-xs text-muted-foreground">
                       <span>UV (200 nm)</span>
                       <span style={{ color: lightColor }}>●</span>
-                      <span>IR (700 nm)</span>
+                      <span>Vermelho (700 nm)</span>
                     </div>
                   </div>
 

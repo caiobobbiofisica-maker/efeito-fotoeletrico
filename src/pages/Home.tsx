@@ -17,7 +17,7 @@ export default function Home() {
     {
       icon: FlaskConical,
       title: "Quero Explorar",
-      description: "Entre direto no laboratório virtual 3D e realize experimentos interativos",
+      description: "Entre direto no laboratório virtual e realize experimentos interativos",
       color: "from-purple-500 to-pink-500",
       href: "/laboratorio",
     },
@@ -38,8 +38,8 @@ export default function Home() {
     },
     {
       icon: Microscope,
-      title: "Laboratório Virtual 3D",
-      description: "Ambiente imersivo onde você monta e executa os experimentos históricos",
+      title: "Laboratório Virtual",
+      description: "Monte e execute os experimentos históricos de Lenard e Millikan, coletando seus próprios dados",
     },
     {
       icon: Zap,

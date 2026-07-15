@@ -107,7 +107,7 @@ export default function LaboratorioVirtual() {
             animate={{ opacity: 1, y: 0 }}
             className="text-center max-w-3xl mx-auto"
           >
-            <h1 className="section-title mb-4">Laboratório Virtual 3D</h1>
+            <h1 className="section-title mb-4">Laboratório Virtual</h1>
             <p className="text-lg text-muted-foreground">
               Recrie os experimentos históricos de Lenard e Millikan de forma interativa
             </p>
@@ -352,9 +352,9 @@ export default function LaboratorioVirtual() {
                           step={10}
                         />
                         <div className="flex justify-between text-xs text-muted-foreground mt-1">
-                          <span>UV</span>
+                          <span>UV (200 nm)</span>
                           <span>Visível</span>
-                          <span>IR</span>
+                          <span>Vermelho (700 nm)</span>
                         </div>
                       </div>
 
